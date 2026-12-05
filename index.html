@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e6b5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="बोलकर टाइप">
+<title>बोलकर टाइप करें — हिंदी और English</title>
+<style>
+  :root {
+    --ink: #251f21;
+    --ink2: #585254;
+    --teal: #73a89a;
+    --sand: #f4efec;
+    --red: #ed313e;
+    --hairline: #eae9ea;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--sand);
+    color: var(--ink);
+    font-family: system-ui, "Noto Sans Devanagari", "Noto Sans", sans-serif;
+    font-size: 18px;
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+  }
+  main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+    background: #ffffff;
+    min-height: 100vh;
+  }
+  h1 { font-size: 30px; margin: 12px 0 4px; line-height: 1.2; }
+  .sub { color: var(--ink2); font-size: 16px; margin: 0 0 8px; }
+  .intro { font-size: 17px; margin: 0 0 20px; }
+  section { margin-top: 28px; }
+  h2 { font-size: 20px; margin: 0 0 12px; }
+
+  .langrow { display: flex; gap: 12px; }
+  .langrow button {
+    flex: 1;
+    min-height: 56px;
+    font-size: 19px;
+    font-weight: 600;
+    font-family: inherit;
+    border-radius: 12px;
+    border: 2px solid var(--ink2);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .langrow button[aria-pressed="true"] {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: var(--ink);
+  }
+
+  .mic {
+    width: 100%;
+    min-height: 96px;
+    font-size: 24px;
+    font-weight: 700;
+    font-family: inherit;
+    border-radius: 16px;
+    border: none;
+    background: var(--ink);
+    color: #ffffff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 16px;
+  }
+  .mic.on { background: var(--teal); color: var(--ink); }
+  .mic .ic { font-size: 30px; line-height: 1; }
+
+  .status { min-height: 26px; margin-top: 10px; font-size: 16px; color: var(--ink2); }
+  .status.err { color: var(--red); }
+
+  .lbl { display: block; font-size: 15px; color: var(--ink2); margin-bottom: 6px; }
+  textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 21px;
+    line-height: 1.55;
+    color: var(--ink);
+    background: #fff;
+    border: 2px solid var(--ink2);
+    border-radius: 12px;
+    padding: 14px 16px;
+    min-height: 200px;
+    resize: vertical;
+  }
+  textarea:focus { outline: 3px solid var(--teal); outline-offset: 1px; }
+
+  .interim { min-height: 30px; margin-top: 8px; font-size: 18px; color: var(--ink2); }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+  .actions button {
+    flex: 1 1 150px;
+    min-height: 60px;
+    font-size: 19px;
+    font-weight: 600;
+    font-family: inherit;
+    border-radius: 12px;
+    border: 2px solid var(--ink2);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    padding: 10px 14px;
+  }
+  .actions button.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .hint { font-size: 15px; color: var(--ink2); margin-top: 10px; }
+  .tips { font-size: 15px; color: var(--ink2); }
+  footer { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--hairline); font-size: 14px; color: var(--ink2); }
+
+#lock{max-width:560px;margin:0 auto;padding:24px 16px}
+#lock h1{font-size:1.6rem}
+#lock label{display:block;font-size:1.25rem;margin:18px 0 8px}
+#lock input{width:100%;font-size:2rem;padding:16px;border:3px solid #2e6b5c;border-radius:14px;text-align:center;letter-spacing:.4em;box-sizing:border-box}
+#lock button{width:100%;margin-top:18px;font-size:1.5rem;padding:20px;border:0;border-radius:16px;background:#2e6b5c;color:#fff}
+#lock .msg{font-size:1.2rem;margin-top:14px;min-height:1.5em}
+</style>
+</head>
+<body>
+<section id="lock" hidden aria-labelledby="lock-h">
+  <h1 id="lock-h">पिन डालिए</h1>
+  <p id="lock-intro"></p>
+  <form id="lock-form">
+    <label for="pin1" id="lbl1">अपना पिन</label>
+    <input id="pin1" type="password" inputmode="numeric" autocomplete="off" aria-describedby="lock-msg">
+    <div id="row2" hidden>
+      <label for="pin2">पिन दोबारा डालिए</label>
+      <input id="pin2" type="password" inputmode="numeric" autocomplete="off" aria-describedby="lock-msg">
+    </div>
+    <button type="submit" id="lock-btn">आगे बढ़ें</button>
+    <div id="lock-msg" class="msg" role="alert" aria-live="assertive"></div>
+  </form>
+</section>
+<main id="app" hidden>
+  <h1>बोलकर टाइप करें</h1>
+  <p class="sub">हिंदी + English</p>
+  <p class="intro">नीचे का माइक बटन दबाइए और बोलिए — आपकी बात यहाँ लिखी जाएगी, फिर कॉपी करके कहीं भी भेज सकते हैं।</p>
+
+  <div id="unsupported" hidden role="alert" class="status err">
+    यह ब्राउज़र बोलकर टाइप करना नहीं जानता। Android फ़ोन पर Chrome ब्राउज़र में यह फ़ाइल खोलें।
+  </div>
+
+  <section aria-labelledby="h-lang">
+    <h2 id="h-lang">भाषा चुनें</h2>
+    <div class="langrow" role="group" aria-label="भाषा">
+      <button type="button" id="lang-hi" aria-pressed="true">हिंदी</button>
+      <button type="button" id="lang-en" aria-pressed="false">English</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-speak">
+    <h2 id="h-speak">बोलिए</h2>
+    <button type="button" id="mic" class="mic" aria-pressed="false">
+      <span class="ic" aria-hidden="true">🎙</span>
+      <span id="mic-label">बोलना शुरू करें</span>
+    </button>
+    <div id="status" class="status" role="status" aria-live="polite">बटन दबाइए और बोलिए।</div>
+  </section>
+
+  <section aria-labelledby="h-text">
+    <h2 id="h-text">लिखा हुआ टेक्स्ट <span id="words" class="sub" style="display:inline"></span></h2>
+    <label class="lbl" for="out">टेक्स्ट — यहाँ बदलाव भी कर सकते हैं</label>
+    <textarea id="out" placeholder="आपकी बात यहाँ दिखेगी…" rows="6"></textarea>
+    <div id="interim" class="interim" aria-live="polite"></div>
+    <div class="actions">
+      <button type="button" id="copy" class="primary">कॉपी करें</button>
+      <button type="button" id="clear">सब मिटाएँ</button>
+    </div>
+    <p class="hint">कॉपी करने के बाद WhatsApp या किसी भी ऐप में चिपका दीजिए।</p>
+  </section>
+
+  <section aria-labelledby="h-tips">
+    <h2 id="h-tips">छोटी टिप्स</h2>
+    <p class="tips">शांत जगह पर, माइक के पास रखकर, सामान्य गति से बोलिए। रुक जाने पर यह खुद सुनना जारी रखता है; गलती हो तो ऊपर के बॉक्स में सीधे सुधार लीजिए। टेक्स्ट इसी पेज पर रहता है, कहीं सेव नहीं होता। बोलकर टाइप करने के लिए इंटरनेट चालू रखें।</p>
+    <p class="tips">ऐप की तरह इंस्टॉल करने के लिए: Chrome के ⋮ मेनू में <b>Add to Home screen</b> या <b>Install app</b> दबा दें — फिर यह आपकी होम स्क्रीन पर ऐप की तरह खुलेगा।</p>
+  </section>
+
+  <footer>Chrome on Android पर सबसे अच्छा चलता है।</footer>
+</main>
+
+<script>
+(function(){
+  var K='bolkar_pin_v1', lock=document.getElementById('lock'), app=document.getElementById('app');
+  var f=document.getElementById('lock-form'), p1=document.getElementById('pin1'), p2=document.getElementById('pin2');
+  var row2=document.getElementById('row2'), msg=document.getElementById('lock-msg'), h=document.getElementById('lock-h'), intro=document.getElementById('lock-intro'), btn=document.getElementById('lock-btn');
+  function hash(pin,salt){var d=new TextEncoder().encode(salt+':'+pin);return crypto.subtle.digest('SHA-256',d).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}
+  function open(){lock.hidden=true;app.hidden=false;try{sessionStorage.setItem('bolkar_ok','1')}catch(e){}}
+  var saved=null;try{saved=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+  if(sessionStorage.getItem('bolkar_ok')==='1'&&saved){open();return}
+  lock.hidden=false;
+  if(!saved){
+    h.textContent='अपना पिन बनाइए';intro.textContent='कम से कम 4 अंक का आसान पिन चुनिए। इसे सिर्फ़ आप जानेंगे। अगली बार यही पिन पूछा जाएगा।';
+    row2.hidden=false;btn.textContent='पिन सेव करें';
+  }else{h.textContent='पिन डालिए';intro.textContent='ऐप खोलने के लिए अपना पिन डालिए।'}
+  p1.focus();
+  f.addEventListener('submit',function(e){
+    e.preventDefault();msg.textContent='';
+    var a=p1.value.trim();
+    if(!/^[0-9]{4,12}$/.test(a)){msg.textContent='पिन में सिर्फ़ अंक हों, कम से कम 4।';return}
+    if(!saved){
+      if(a!==p2.value.trim()){msg.textContent='दोनों पिन एक जैसे नहीं हैं। फिर से डालिए।';return}
+      var salt=String(Math.random()).slice(2)+Date.now();
+      hash(a,salt).then(function(x){localStorage.setItem(K,JSON.stringify({s:salt,h:x}));saved={s:salt,h:x};open()});
+    }else{
+      hash(a,saved.s).then(function(x){if(x===saved.h){open()}else{msg.textContent='पिन गलत है। फिर से कोशिश कीजिए।';p1.value='';p1.focus()}});
+    }
+  });
+})();
+</script>
+<script>
+(function () {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var mic = document.getElementById('mic');
+  var micLabel = document.getElementById('mic-label');
+  var micIcon = mic.querySelector('.ic');
+  var status = document.getElementById('status');
+  var interim = document.getElementById('interim');
+  var out = document.getElementById('out');
+  var words = document.getElementById('words');
+  var copyBtn = document.getElementById('copy');
+  var clearBtn = document.getElementById('clear');
+  var langHi = document.getElementById('lang-hi');
+  var langEn = document.getElementById('lang-en');
+
+  var ERRORS = {
+    'not-allowed': 'माइक की अनुमति नहीं मिली। ब्राउज़र पूछे तो Allow दबाएँ, या पेज दोबारा खोलकर कोशिश करें।',
+    'service-not-allowed': 'माइक की अनुमति नहीं मिली। ब्राउज़र पूछे तो Allow दबाएँ, या पेज दोबारा खोलकर कोशिश करें।',
+    'no-speech': 'आवाज़ सुनाई नहीं दी। माइक के पास आकर फिर बोलिए।',
+    'audio-capture': 'माइक नहीं मिला। फ़ोन का माइक जाँचें और फिर कोशिश करें।',
+    'network': 'बोलकर टाइप करने के लिए इंटरनेट चाहिए। नेटवर्क जाँचकर फिर कोशिश करें।'
+  };
+
+  if (!SR) {
+    document.getElementById('unsupported').hidden = false;
+  }
+
+  var lang = 'hi-IN';
+  try {
+    var saved = window.localStorage.getItem('bolkar-lang');
+    if (saved === 'en-IN' || saved === 'hi-IN') lang = saved;
+  } catch (e) {}
+
+  var listening = false;
+  var wantListening = false;
+  var rec = null;
+
+  function setStatus(msg, isErr) {
+    status.textContent = msg;
+    status.className = isErr ? 'status err' : 'status';
+  }
+
+  function updateWords() {
+    var t = out.value.trim();
+    words.textContent = t ? '— ' + t.split(/\s+/).length + ' शब्द' : '';
+  }
+
+  function applyLang() {
+    var hi = lang === 'hi-IN';
+    langHi.setAttribute('aria-pressed', hi ? 'true' : 'false');
+    langEn.setAttribute('aria-pressed', hi ? 'false' : 'true');
+  }
+  applyLang();
+
+  function setLang(next) {
+    var was = listening;
+    if (was) stopListening();
+    lang = next;
+    try { window.localStorage.setItem('bolkar-lang', next); } catch (e) {}
+    applyLang();
+    if (was) setTimeout(startListening, 350);
+  }
+  langHi.addEventListener('click', function () { setLang('hi-IN'); });
+  langEn.addEventListener('click', function () { setLang('en-IN'); });
+
+  function launch() {
+    rec = new SR();
+    rec.lang = lang;
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    rec.onresult = function (e) {
+      var interimText = '';
+      for (var i = e.resultIndex; i < e.results.length; i++) {
+        var r = e.results[i];
+        if (r.isFinal) {
+          var piece = String(r[0].transcript || '').trim();
+          if (piece) out.value = out.value ? out.value.replace(/\s+$/, '') + ' ' + piece : piece;
+        } else {
+          interimText += r[0].transcript;
+        }
+      }
+      interim.textContent = interimText;
+      updateWords();
+    };
+    rec.onerror = function (ev) {
+      var key = String(ev && ev.error || '');
+      if (key === 'not-allowed' || key === 'service-not-allowed' || key === 'audio-capture') {
+        wantListening = false;
+        listening = false;
+        renderMic();
+      }
+      if (key === 'aborted') return;
+      setStatus(ERRORS[key] || 'कुछ दिक्कत आई। रोककर फिर से शुरू करें।', true);
+    };
+    rec.onend = function () {
+      interim.textContent = '';
+      if (wantListening) {
+        setTimeout(function () { if (wantListening) launch(); }, 250);
+      } else {
+        listening = false;
+        renderMic();
+      }
+    };
+    try {
+      rec.start();
+      listening = true;
+      renderMic();
+    } catch (e) {
+      wantListening = false;
+      listening = false;
+      renderMic();
+      setStatus('माइक शुरू नहीं हो पाया। पेज दोबारा खोलकर कोशिश करें।', true);
+    }
+  }
+
+  function renderMic() {
+    mic.className = listening ? 'mic on' : 'mic';
+    mic.setAttribute('aria-pressed', listening ? 'true' : 'false');
+    micIcon.textContent = listening ? '■' : '🎙';
+    micLabel.textContent = listening ? 'रोकें' : 'बोलना शुरू करें';
+    if (listening) setStatus(lang === 'hi-IN' ? 'सुन रहा हूँ… बोलते रहिए।' : 'Listening… keep speaking.', false);
+  }
+
+  function startListening() {
+    if (!SR) {
+      setStatus('यह ब्राउज़र बोलकर टाइप करना नहीं जानता। Android फ़ोन पर Chrome में खोलें।', true);
+      return;
+    }
+    setStatus('', false);
+    wantListening = true;
+    launch();
+  }
+
+  function stopListening() {
+    wantListening = false;
+    listening = false;
+    interim.textContent = '';
+    try { if (rec) rec.stop(); } catch (e) {}
+    renderMic();
+    setStatus('रुक गया। फिर शुरू करने के लिए बटन दबाएँ।', false);
+  }
+
+  mic.addEventListener('click', function () {
+    if (listening) stopListening(); else startListening();
+  });
+
+  out.addEventListener('input', updateWords);
+
+  copyBtn.addEventListener('click', function () {
+    var t = out.value;
+    function done(ok) {
+      var old = copyBtn.textContent;
+      copyBtn.textContent = ok ? 'कॉपी हो गया ✓' : 'कॉपी नहीं हुआ — टेक्स्ट चुनकर कॉपी करें';
+      setTimeout(function () { copyBtn.textContent = old; }, 2500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { done(true); }, function () { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      out.focus();
+      out.select();
+      try { done(document.execCommand('copy')); } catch (e) { done(false); }
+      window.getSelection().removeAllRanges();
+    }
+  });
+
+  var clearArmed = false;
+  var clearTimer = null;
+  clearBtn.addEventListener('click', function () {
+    if (!clearArmed) {
+      clearArmed = true;
+      clearBtn.textContent = 'पक्का मिटाएँ? फिर दबाएँ';
+      clearTimer = setTimeout(function () {
+        clearArmed = false;
+        clearBtn.textContent = 'सब मिटाएँ';
+      }, 4000);
+      return;
+    }
+    clearTimeout(clearTimer);
+    clearArmed = false;
+    clearBtn.textContent = 'सब मिटाएँ';
+    out.value = '';
+    interim.textContent = '';
+    updateWords();
+    setStatus('सब मिट गया।', false);
+  });
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+})();
+</script>
+</body>
+</html>
