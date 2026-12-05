@@ -1,0 +1,20 @@
+{
+  "name": "बोलकर टाइप करें",
+  "short_name": "बोलकर टाइप",
+  "description": "हिंदी और English में बोलकर टाइप करें",
+  "lang": "hi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4efec",
+  "theme_color": "#2e6b5c",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
